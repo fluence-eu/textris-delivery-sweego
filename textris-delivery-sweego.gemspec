@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "A Textris delivery adapter for sending SMS messages via the Sweego API. Provides seamless integration with Sweego's SMS service for Ruby on Rails applications."
   spec.homepage = 'https://github.com/fluence-eu/textris-delivery-sweego'
   spec.license = 'MIT'
-  spec.required_ruby_version = '>= 3.1.0'
+  spec.required_ruby_version = '>= 3.3.0'
 
   spec.metadata['allowed_push_host'] = 'https://rubygems.pkg.github.com/fluence-eu'
   spec.metadata['homepage_uri'] = spec.homepage
@@ -33,7 +33,7 @@ Gem::Specification.new do |spec|
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'activesupport', '>= 4.2'
+  spec.add_dependency 'activesupport', '>= 7.2'
   spec.add_dependency 'phonelib', '~> 0.11'
   spec.add_dependency 'textris', '~> 0.7'
 end

@@ -83,7 +83,7 @@ The subscription lasts for the block but is process-wide: compare the message to
 
 ## Requirements
 
-- Ruby >= 3.1.0
+- Ruby >= 3.3.0
 - Textris gem
 - Phonelib ~> 0.11
 
