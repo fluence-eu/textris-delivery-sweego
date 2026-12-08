@@ -1,0 +1,9 @@
+## [Unreleased]
+
+## [0.1.0] - 2026-12-08
+
+- Initial release of textris-delivery-sweego
+- Sweego SMS API integration via Net::HTTP
+- Transactional SMS without shortened links, under the region read from the recipient's number
+- Instrument `deliver.textris_sweego` with the delivered message and the Sweego message ids
+- Configuration via an initializer or the `SWEEGO_API_KEY` environment variable
