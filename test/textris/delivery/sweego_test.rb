@@ -57,6 +57,7 @@ class SweegoTest < Minitest::Test
       end
     end
 
+    assert_equal [422, 'Unable to get client sms credit'], [error.status, error.reason]
     assert_equal 'Sweego answered 422: Unable to get client sms credit', error.message
     assert_empty events
   end

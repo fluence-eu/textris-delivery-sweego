@@ -66,7 +66,7 @@ NotificationTexter.welcome(user).deliver_now
 
 Each message leaves as a transactional SMS (`campaign-type: transac`), with its links left as written (`shorten-urls: false`). The sender is the message's `from`, which must be a SenderID registered in your Sweego account. The recipient's region is read from the number itself, so `+1 416…` goes to `CA` and `+262 692…` to `RE`.
 
-A refused message raises `Textris::Delivery::Sweego::Error` with Sweego's status and detail, such as `Sweego answered 422: Unable to get client sms credit`.
+A refused message raises `Textris::Delivery::Sweego::Error`. Its `status` is the HTTP status Sweego answered and its `reason` the `detail` Sweego gave, such as `422` and `Unable to get client sms credit`.
 
 ### Sweego message ids
 

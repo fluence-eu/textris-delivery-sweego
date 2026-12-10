@@ -29,7 +29,21 @@ module Textris
       SEND_URI = URI('https://api.sweego.io/send')
 
       # Raised when Sweego refuses a request, with its status and message.
-      class Error < StandardError; end
+      class Error < StandardError
+        # @return [Integer] The HTTP status Sweego answered
+        attr_reader :status
+
+        # @return [String] The detail Sweego gave for its refusal
+        attr_reader :reason
+
+        # @param status [Integer] The HTTP status Sweego answered
+        # @param reason [String] The detail Sweego gave for its refusal
+        def initialize(status, reason)
+          @status = status
+          @reason = reason
+          super("Sweego answered #{status}: #{reason}")
+        end
+      end
 
       # Delivers an SMS message to the specified phone number.
       #
@@ -68,7 +82,7 @@ module Textris
         body = JSON.parse(response.body)
         return body if response.is_a?(Net::HTTPSuccess)
 
-        raise Error, "Sweego answered #{response.code}: #{body["detail"]}"
+        raise Error.new(response.code.to_i, body['detail'])
       end
 
       # Builds the request body. Shortened links would rewrite a message Textris hands over as is.
