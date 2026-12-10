@@ -3,6 +3,7 @@
 ### Changed
 
 - Raise `Textris::Delivery::Sweego::Error` with Sweego's status and detail when Sweego refuses a request, instead of `Net::HTTPClientException` or `Net::HTTPFatalError` with the status alone
+- Instrument `deliver.textris_sweego` only for a message Sweego accepted: a refused one no longer publishes an event without message ids
 
 ## [0.1.0] - 2026-12-08
 

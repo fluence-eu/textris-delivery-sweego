@@ -48,11 +48,17 @@ class SweegoTest < Minitest::Test
   end
 
   def test_deliver_raises_the_refusal_of_sweego
+    events = []
+    callback = ->(*, payload) { events << payload }
+
     error = sweego_answers(answer('422', detail: 'Unable to get client sms credit')) do
-      assert_raises(Textris::Delivery::Sweego::Error) { deliver('33612345678') }
+      ActiveSupport::Notifications.subscribed(callback, 'deliver.textris_sweego') do
+        assert_raises(Textris::Delivery::Sweego::Error) { deliver('33612345678') }
+      end
     end
 
     assert_equal 'Sweego answered 422: Unable to get client sms credit', error.message
+    assert_empty events
   end
 
   private

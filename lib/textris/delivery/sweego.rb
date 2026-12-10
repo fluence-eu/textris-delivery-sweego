@@ -35,15 +35,14 @@ module Textris
       #
       # Instruments +deliver.textris_sweego+ with the delivered +:message+ and the
       # Sweego message +:ids+, since Textris::Message#deliver discards this return value.
+      # A refused message raises and instruments nothing.
       #
       # @param to_phone [String] The recipient's phone number
       # @return [Hash] The parsed JSON response from the Sweego API
       # @raise [Error] When Sweego refuses the message
       def deliver(to_phone)
-        ActiveSupport::Notifications.instrument('deliver.textris_sweego', message:) do |payload|
-          send_sms(Textris::PhoneFormatter.format(to_phone)).tap do |response|
-            payload[:ids] = response['swg_uids'].values
-          end
+        send_sms(Textris::PhoneFormatter.format(to_phone)).tap do |response|
+          ActiveSupport::Notifications.instrument('deliver.textris_sweego', message:, ids: response['swg_uids'].values)
         end
       end
 
