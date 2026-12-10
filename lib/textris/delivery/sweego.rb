@@ -28,19 +28,35 @@ module Textris
       # @return [URI::HTTPS] Sweego's send endpoint
       SEND_URI = URI('https://api.sweego.io/send')
 
+      # Raised when Sweego refuses a request, with its status and message.
+      class Error < StandardError
+        # @return [Integer] The HTTP status Sweego answered
+        attr_reader :status
+
+        # @return [String] The detail Sweego gave for its refusal
+        attr_reader :reason
+
+        # @param status [Integer] The HTTP status Sweego answered
+        # @param reason [String] The detail Sweego gave for its refusal
+        def initialize(status, reason)
+          @status = status
+          @reason = reason
+          super("Sweego answered #{status}: #{reason}")
+        end
+      end
+
       # Delivers an SMS message to the specified phone number.
       #
       # Instruments +deliver.textris_sweego+ with the delivered +:message+ and the
       # Sweego message +:ids+, since Textris::Message#deliver discards this return value.
+      # A refused message raises and instruments nothing.
       #
       # @param to_phone [String] The recipient's phone number
       # @return [Hash] The parsed JSON response from the Sweego API
-      # @raise [Net::HTTPClientException, Net::HTTPFatalError] When Sweego refuses the message
+      # @raise [Error] When Sweego refuses the message
       def deliver(to_phone)
-        ActiveSupport::Notifications.instrument('deliver.textris_sweego', message:) do |payload|
-          send_sms(Textris::PhoneFormatter.format(to_phone)).tap do |response|
-            payload[:ids] = response['swg_uids'].values
-          end
+        send_sms(Textris::PhoneFormatter.format(to_phone)).tap do |response|
+          ActiveSupport::Notifications.instrument('deliver.textris_sweego', message:, ids: response['swg_uids'].values)
         end
       end
 
@@ -50,11 +66,23 @@ module Textris
       #
       # @param number [String] The recipient's number in international format
       # @return [Hash] The parsed JSON response
+      # @raise [Error] When Sweego answers with an error status
       def send_sms(number)
         headers = { 'Content-Type' => 'application/json', 'Api-Key' => self.class.api_key }
-        response = Net::HTTP.post(SEND_URI, body(number).to_json, headers)
-        response.value
-        JSON.parse(response.body)
+        parse(Net::HTTP.post(SEND_URI, body(number).to_json, headers))
+      end
+
+      # Parses a Sweego response. Net::HTTPResponse#value raises with the status
+      # alone: Sweego's +detail+ is what says why it refused the message.
+      #
+      # @param response [Net::HTTPResponse] The Sweego response
+      # @return [Hash] The parsed JSON body
+      # @raise [Error] When Sweego answers with an error status
+      def parse(response)
+        body = JSON.parse(response.body)
+        return body if response.is_a?(Net::HTTPSuccess)
+
+        raise Error.new(response.code.to_i, body['detail'])
       end
 
       # Builds the request body. Shortened links would rewrite a message Textris hands over as is.

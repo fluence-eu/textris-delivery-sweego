@@ -47,10 +47,19 @@ class SweegoTest < Minitest::Test
     assert_equal ['swg-uid-1'], events.sole[:ids]
   end
 
-  def test_deliver_raises_when_sweego_refuses_the_message
-    sweego_answers(answer('422', detail: 'invalid sender-id')) do
-      assert_raises(Net::HTTPClientException) { deliver('33612345678') }
+  def test_deliver_raises_the_refusal_of_sweego
+    events = []
+    callback = ->(*, payload) { events << payload }
+
+    error = sweego_answers(answer('422', detail: 'Unable to get client sms credit')) do
+      ActiveSupport::Notifications.subscribed(callback, 'deliver.textris_sweego') do
+        assert_raises(Textris::Delivery::Sweego::Error) { deliver('33612345678') }
+      end
     end
+
+    assert_equal [422, 'Unable to get client sms credit'], [error.status, error.reason]
+    assert_equal 'Sweego answered 422: Unable to get client sms credit', error.message
+    assert_empty events
   end
 
   private
