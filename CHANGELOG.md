@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Changed
 
 - Raise `Textris::Delivery::Sweego::Error`, which exposes Sweego's `status` and `reason` (its `detail`), when Sweego refuses a request, instead of `Net::HTTPClientException` or `Net::HTTPFatalError` with the status alone
