@@ -66,11 +66,11 @@ NotificationTexter.welcome(user).deliver_now
 
 Each message leaves as a transactional SMS (`campaign-type: transac`), with its links left as written (`shorten-urls: false`). The sender is the message's `from`, which must be a SenderID registered in your Sweego account. The recipient's region is read from the number itself, so `+1 416…` goes to `CA` and `+262 692…` to `RE`.
 
-A refused message raises `Net::HTTPClientException` (or `Net::HTTPFatalError` on a Sweego failure).
+A refused message raises `Textris::Delivery::Sweego::Error` with Sweego's status and detail, such as `Sweego answered 422: Unable to get client sms credit`.
 
 ### Sweego message ids
 
-`deliver_now` returns the message, not the Sweego response. Each delivery instruments `deliver.textris_sweego` with the `:message` and the Sweego message `:ids` (the `swg_uids` of the response), the ones Sweego's SMS webhooks send back as `swg_uid`:
+`deliver_now` returns the message, not the Sweego response. Each message Sweego accepts instruments `deliver.textris_sweego` with the `:message` and the Sweego message `:ids` (the `swg_uids` of the response), the ones Sweego's SMS webhooks send back as `swg_uid`:
 
 ```ruby
 message = NotificationTexter.welcome(user)
